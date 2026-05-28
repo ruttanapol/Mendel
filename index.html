@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การทดลองของเมนเดล — จำลองการถ่ายทอดทางพันธุกรรม</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --bg2: #17171f;
+    --bg3: #1e1e2a;
+    --card: #1a1a24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8e6f0;
+    --text2: #9b98b0;
+    --text3: #6b6882;
+    --accent: #7c5cbf;
+    --accent2: #9b7de0;
+    --green: #3da874;
+    --yellow: #e8b84b;
+    --red: #e05555;
+    --blue: #4a9ede;
+    --purple: #a875e8;
+    --orange: #e87e4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .app { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+  
+  /* Header */
+  .header { text-align: center; padding: 36px 0 32px; }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #2a1f4a, #1a2a3a);
+    border: 1px solid rgba(124,92,191,0.4);
+    color: var(--accent2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Kanit', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #c5aaff, #7ecfff, #a0ffcc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .header p { color: var(--text2); font-size: 15px; }
+
+  /* Trait Tabs */
+  .tabs-section { margin-bottom: 24px; }
+  .tabs-label { font-size: 12px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; font-weight: 500; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, rgba(124,92,191,0.25), rgba(78,140,222,0.2));
+    border-color: var(--accent);
+    color: var(--accent2);
+    font-weight: 600;
+  }
+  .tab-emoji { font-size: 18px; }
+
+  /* Main layout */
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .card-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* Trait info card */
+  .trait-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .allele-box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid;
+  }
+  .allele-box.dominant {
+    background: rgba(61,168,116,0.1);
+    border-color: rgba(61,168,116,0.35);
+  }
+  .allele-box.recessive {
+    background: rgba(224,85,85,0.1);
+    border-color: rgba(224,85,85,0.35);
+  }
+  .allele-symbol {
+    font-family: 'Kanit', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .allele-box.dominant .allele-symbol { color: var(--green); }
+  .allele-box.recessive .allele-symbol { color: var(--red); }
+  .allele-name { font-size: 13px; color: var(--text2); }
+  .allele-label { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+
+  /* Plant visual */
+  .plant-visual {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg3);
+    border-radius: 12px;
+    min-height: 120px;
+  }
+  .plant-item { text-align: center; }
+  .plant-img {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 4px;
+    transition: transform 0.3s;
+  }
+  .plant-img:hover { transform: scale(1.15); }
+  .plant-label { font-size: 11px; color: var(--text3); }
+
+  /* Parent selector */
+  .parent-selectors { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+  .cross-sym {
+    font-family: 'Kanit', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent2);
+    text-align: center;
+    padding: 0 4px;
+  }
+  .parent-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .parent-box:hover { border-color: var(--accent); }
+  .parent-box .pname {
+    font-size: 12px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .genotype-display {
+    font-family: 'Kanit', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .genotype-btns { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .geno-btn {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .geno-btn:hover { background: rgba(124,92,191,0.2); border-color: var(--accent); color: var(--accent2); }
+  .geno-btn.selected { background: rgba(124,92,191,0.25); border-color: var(--accent); color: var(--accent2); }
+
+  /* Cross button */
+  .cross-btn {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, #5a3fa0, #3a7ab8);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: #fff;
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+  }
+  .cross-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(90,63,160,0.4); }
+  .cross-btn:active { transform: translateY(0); }
+
+  /* Punnett square */
+  .punnett-container { margin-bottom: 20px; }
+  .punnett-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .punnett-title { font-family: 'Kanit', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); }
+  .step-indicator { display: flex; gap: 6px; align-items: center; }
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-dot.active { background: var(--accent2); transform: scale(1.3); }
+  .step-dot.done { background: var(--green); }
+
+  .punnett-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .punnett-table-container { position: relative; }
+  .punnett-table {
+    border-collapse: collapse;
+    font-family: 'Kanit', sans-serif;
+  }
+  .punnett-table td, .punnett-table th {
+    width: 72px;
+    height: 72px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .punnett-table .header-cell {
+    background: transparent;
+    font-size: 22px;
+    color: var(--accent2);
+    padding: 8px;
+    border: none;
+  }
+  .punnett-table .content-cell {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    transition: all 0.35s;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  .punnett-table .content-cell.revealed {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .punnett-table .content-cell:hover { border-color: var(--accent); transform: scale(1.05); }
+  .punnett-table .content-cell.dominant { background: rgba(61,168,116,0.15); border-color: rgba(61,168,116,0.35); color: var(--green); }
+  .punnett-table .content-cell.heterozygous { background: rgba(232,184,75,0.12); border-color: rgba(232,184,75,0.3); color: var(--yellow); }
+  .punnett-table .content-cell.recessive { background: rgba(224,85,85,0.12); border-color: rgba(224,85,85,0.3); color: var(--red); }
+
+  /* Step navigation */
+  .step-nav { display: flex; gap: 10px; justify-content: center; }
+  .step-nav-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 8px 20px;
+    color: var(--text2);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .step-nav-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .step-nav-btn.primary { background: rgba(124,92,191,0.2); border-color: var(--accent); color: var(--accent2); }
+
+  /* Step info box */
+  .step-info {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text2);
+    max-width: 460px;
+    text-align: center;
+    line-height: 1.7;
+    min-height: 56px;
+    transition: all 0.3s;
+  }
+  .step-info strong { color: var(--accent2); }
+
+  /* Results */
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .result-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.3s;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .result-card.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .result-genotype {
+    font-family: 'Kanit', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-ratio { font-size: 18px; font-weight: 600; color: var(--accent2); margin-bottom: 6px; }
+  .result-percent { font-size: 13px; color: var(--text3); margin-bottom: 8px; }
+  .result-phenotype { font-size: 13px; color: var(--text2); padding: 5px 10px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+
+  /* Ratio visual */
+  .ratio-bar-section { margin-bottom: 20px; }
+  .ratio-bar-title { font-size: 13px; color: var(--text3); margin-bottom: 10px; }
+  .ratio-bars { display: flex; gap: 3px; height: 28px; border-radius: 8px; overflow: hidden; }
+  .ratio-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Kanit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    transition: flex 0.5s ease;
+  }
+
+  /* Phenotype display */
+  .phenotype-section { margin-bottom: 16px; }
+  .phenotype-title { font-size: 13px; color: var(--text3); margin-bottom: 10px; }
+  .phenotype-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .phenotype-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  .phenotype-item.show { opacity: 1; transform: scale(1); }
+  .pheno-emoji { font-size: 26px; }
+  .pheno-text { font-size: 13px; }
+  .pheno-name { font-weight: 600; color: var(--text); }
+  .pheno-count { color: var(--text3); font-size: 12px; }
+
+  /* Info section */
+  .info-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+  .info-title { font-family: 'Kanit', sans-serif; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .info-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .info-pill-key { color: var(--text3); margin-bottom: 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-pill-val { color: var(--text); font-weight: 500; }
+
+  /* Gamete display */
+  .gamete-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .gamete-label { font-size: 12px; color: var(--text3); min-width: 70px; }
+  .gamete-chip {
+    background: rgba(124,92,191,0.15);
+    border: 1px solid rgba(124,92,191,0.4);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent2);
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .gamete-chip:hover { transform: translateY(-2px); }
+
+  /* Lines animation */
+  .connection-lines svg { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-dom { background: rgba(61,168,116,0.2); color: var(--green); border: 1px solid rgba(61,168,116,0.3); }
+  .tag-rec { background: rgba(224,85,85,0.2); color: var(--red); border: 1px solid rgba(224,85,85,0.3); }
+  .tag-het { background: rgba(232,184,75,0.2); color: var(--yellow); border: 1px solid rgba(232,184,75,0.3); }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* Pulse animation */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+  /* Fade in */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp 0.4s ease forwards; }
+
+  /* Tooltip */
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2d2d3d;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 10;
+    margin-bottom: 4px;
+  }
+
+  .footer-note { text-align: center; color: var(--text3); font-size: 12px; padding-top: 20px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-badge">🧬 Biology Simulator</div>
+    <h1>การทดลองของเมนเดล</h1>
+    <p>จำลอง 7 ลักษณะพันธุกรรมในถั่วลันเตา — คลิกเลือกลักษณะ กำหนดพ่อแม่ แล้วผสมพันธุ์ทีละขั้นตอน</p>
+  </div>
+
+  <!-- Trait Tabs -->
+  <div class="tabs-section">
+    <div class="tabs-label">เลือกลักษณะที่ต้องการศึกษา</div>
+    <div class="tabs" id="traitTabs"></div>
+  </div>
+
+  <!-- Trait Info -->
+  <div class="info-section" id="traitInfoSection">
+    <div class="info-title"><span id="traitEmoji">🌱</span><span id="traitNameDisplay">ลักษณะ</span></div>
+    <div class="trait-info" id="traitInfoGrid"></div>
+    <div class="plant-visual" id="plantVisual"></div>
+  </div>
+
+  <!-- Parent Selection + Cross -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-title">⚗️ กำหนดพ่อแม่พันธุ์</div>
+      <div class="parent-selectors" id="parentSelectors">
+        <!-- JS fills this -->
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔬 แกมีตจากพ่อแม่</div>
+      <div id="gameteDisplay">
+        <div style="color:var(--text3);font-size:13px">เลือกจีโนไทป์และกด "ผสมพันธุ์" เพื่อดูแกมีต</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="cross-btn" onclick="startCross()">🌸 ผสมพันธุ์ — เริ่มดูผลทีละขั้น</button>
+
+  <!-- Punnett Square -->
+  <div class="punnett-container card" id="punnettContainer" style="display:none">
+    <div class="punnett-header">
+      <div class="punnett-title">ตารางพันเนต (Punnett Square)</div>
+      <div class="step-indicator" id="stepIndicator"></div>
+    </div>
+    <div class="punnett-wrap">
+      <div class="step-info" id="stepInfo">กดปุ่ม "ขั้นตอนถัดไป" เพื่อเริ่ม</div>
+      <div id="punnettTableDiv"></div>
+      <div class="gamete-row" id="gameteRow" style="display:none"></div>
+      <div class="step-nav">
+        <button class="step-nav-btn" onclick="prevStep()">← ย้อนกลับ</button>
+        <button class="step-nav-btn primary" onclick="nextStep()">ขั้นตอนถัดไป →</button>
+        <button class="step-nav-btn" onclick="revealAll()">แสดงทั้งหมด ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsSection" style="display:none">
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">📊 ผลลัพธ์การผสมพันธุ์</div>
+
+      <div class="ratio-bar-section">
+        <div class="ratio-bar-title">อัตราส่วนจีโนไทป์</div>
+        <div class="ratio-bars" id="ratioBars"></div>
+      </div>
+
+      <div class="results-grid" id="resultsGrid"></div>
+
+      <hr class="divider">
+
+      <div class="phenotype-section">
+        <div class="phenotype-title">ฟีโนไทป์ที่ปรากฏ (สิ่งที่มองเห็นได้)</div>
+        <div class="phenotype-grid" id="phenotypeGrid"></div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="info-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    🌱 เมนเดลทดลองกับถั่วลันเตา <em>Pisum sativum</em> — ใช้เวลา 8 ปี ทดลองกว่า 10,000 ต้น — เผยแพร่ปี ค.ศ. 1866
+  </div>
+
+</div>
+
+<script>
+const TRAITS = [
+  {
+    id: 'seed_shape', name: 'รูปร่างเมล็ด', emoji: '🫘',
+    domSymbol: 'R', recSymbol: 'r',
+    domName: 'กลม (Round)', recName: 'ขรุขระ (Wrinkled)',
+    domEmoji: '🟡', recEmoji: '🔶',
+    domDesc: 'ยีนเด่น — เมล็ดกลม', recDesc: 'ยีนด้อย — เมล็ดขรุขระ',
+    plants: [
+      { label: 'กลมเรียบ', emoji: '🫛', style: '' },
+      { label: 'ขรุขระ', emoji: '🟠', style: '' },
+    ],
+    phenoDescDom: 'เมล็ดกลม (มีแป้ง)', phenoDescRec: 'เมล็ดขรุขระ (มีน้ำตาล)',
+  },
+  {
+    id: 'seed_color', name: 'สีเมล็ด', emoji: '🟡',
+    domSymbol: 'Y', recSymbol: 'y',
+    domName: 'เหลือง (Yellow)', recName: 'เขียว (Green)',
+    domEmoji: '🟡', recEmoji: '🟢',
+    domDesc: 'ยีนเด่น — เมล็ดสีเหลือง', recDesc: 'ยีนด้อย — เมล็ดสีเขียว',
+    plants: [
+      { label: 'เมล็ดเหลือง', emoji: '🟡' },
+      { label: 'เมล็ดเขียว', emoji: '🟢' },
+    ],
+    phenoDescDom: 'เมล็ดสีเหลือง', phenoDescRec: 'เมล็ดสีเขียว',
+  },
+  {
+    id: 'pod_color', name: 'สีฝัก', emoji: '🫛',
+    domSymbol: 'G', recSymbol: 'g',
+    domName: 'เขียว (Green)', recName: 'เหลือง (Yellow)',
+    domEmoji: '🫛', recEmoji: '💛',
+    domDesc: 'ยีนเด่น — ฝักสีเขียว', recDesc: 'ยีนด้อย — ฝักสีเหลือง',
+    plants: [
+      { label: 'ฝักเขียว', emoji: '🫛' },
+      { label: 'ฝักเหลือง', emoji: '💛' },
+    ],
+    phenoDescDom: 'ฝักสีเขียว', phenoDescRec: 'ฝักสีเหลือง',
+  },
+  {
+    id: 'pod_shape', name: 'รูปร่างฝัก', emoji: '🌿',
+    domSymbol: 'I', recSymbol: 'i',
+    domName: 'อวบ (Inflated)', recName: 'คอด (Constricted)',
+    domEmoji: '🫛', recEmoji: '🌾',
+    domDesc: 'ยีนเด่น — ฝักอวบอิ่ม', recDesc: 'ยีนด้อย — ฝักคอดระหว่างเมล็ด',
+    plants: [
+      { label: 'ฝักอวบ', emoji: '🫛' },
+      { label: 'ฝักคอด', emoji: '🌾' },
+    ],
+    phenoDescDom: 'ฝักอวบอิ่ม', phenoDescRec: 'ฝักคอดระหว่างเมล็ด',
+  },
+  {
+    id: 'flower_color', name: 'สีดอก', emoji: '🌸',
+    domSymbol: 'P', recSymbol: 'p',
+    domName: 'ม่วง (Purple)', recName: 'ขาว (White)',
+    domEmoji: '💜', recEmoji: '🤍',
+    domDesc: 'ยีนเด่น — ดอกสีม่วง', recDesc: 'ยีนด้อย — ดอกสีขาว',
+    plants: [
+      { label: 'ดอกม่วง', emoji: '💜' },
+      { label: 'ดอกขาว', emoji: '🤍' },
+    ],
+    phenoDescDom: 'ดอกสีม่วง', phenoDescRec: 'ดอกสีขาว',
+  },
+  {
+    id: 'flower_pos', name: 'ตำแหน่งดอก', emoji: '🌼',
+    domSymbol: 'A', recSymbol: 'a',
+    domName: 'ข้างลำต้น (Axial)', recName: 'ปลายยอด (Terminal)',
+    domEmoji: '🌿', recEmoji: '🌱',
+    domDesc: 'ยีนเด่น — ดอกออกข้างลำต้น', recDesc: 'ยีนด้อย — ดอกออกที่ปลายยอด',
+    plants: [
+      { label: 'ดอกข้างลำต้น', emoji: '🌿' },
+      { label: 'ดอกปลายยอด', emoji: '🌱' },
+    ],
+    phenoDescDom: 'ดอกออกข้างลำต้น', phenoDescRec: 'ดอกออกที่ปลายยอด',
+  },
+  {
+    id: 'plant_height', name: 'ความสูงต้น', emoji: '🌲',
+    domSymbol: 'T', recSymbol: 't',
+    domName: 'สูง (Tall)', recName: 'เตี้ย (Short)',
+    domEmoji: '🌲', recEmoji: '🌱',
+    domDesc: 'ยีนเด่น — ต้นสูง (150-200cm)', recDesc: 'ยีนด้อย — ต้นเตี้ย (30-50cm)',
+    plants: [
+      { label: 'ต้นสูง', emoji: '🌲' },
+      { label: 'ต้นเตี้ย', emoji: '🌱' },
+    ],
+    phenoDescDom: 'ต้นสูง (150–200 ซม.)', phenoDescRec: 'ต้นเตี้ย (30–50 ซม.)',
+  },
+];
+
+const GENOTYPES_FOR_TRAIT = (trait) => {
+  const D = trait.domSymbol, R = trait.recSymbol;
+  return [
+    { code: D+D, label: D+D, type: 'dominant', pheno: trait.phenoDescDom, emoji: trait.domEmoji },
+    { code: D+R, label: D+R, type: 'heterozygous', pheno: trait.phenoDescDom+' (พาหะ)', emoji: trait.domEmoji },
+    { code: R+R, label: R+R, type: 'recessive', pheno: trait.phenoDescRec, emoji: trait.recEmoji },
+  ];
+};
+
+let currentTrait = TRAITS[0];
+let parent1Geno = null, parent2Geno = null;
+let currentStep = 0;
+let totalSteps = 0;
+let crossResult = null;
+
+function init() {
+  renderTabs();
+  selectTrait(TRAITS[0]);
+}
+
+function renderTabs() {
+  const el = document.getElementById('traitTabs');
+  el.innerHTML = TRAITS.map((t,i) => `
+    <button class="tab ${i===0?'active':''}" onclick="selectTrait(TRAITS[${i}])" id="tab_${t.id}">
+      <span class="tab-emoji">${t.emoji}</span>
+      <span>${t.name}</span>
+    </button>
+  `).join('');
+}
+
+function selectTrait(trait) {
+  currentTrait = trait;
+  parent1Geno = null;
+  parent2Geno = null;
+  currentStep = 0;
+  crossResult = null;
+
+  // Update active tab
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const tabEl = document.getElementById('tab_'+trait.id);
+  if (tabEl) tabEl.classList.add('active');
+
+  renderTraitInfo();
+  renderParentSelectors();
+  renderGameteDisplay();
+  document.getElementById('punnettContainer').style.display = 'none';
+  document.getElementById('resultsSection').style.display = 'none';
+}
+
+function renderTraitInfo() {
+  const t = currentTrait;
+  document.getElementById('traitEmoji').textContent = t.emoji;
+  document.getElementById('traitNameDisplay').textContent = `ลักษณะ: ${t.name}`;
+
+  document.getElementById('traitInfoGrid').innerHTML = `
+    <div class="allele-box dominant">
+      <div class="allele-label">ยีนเด่น (Dominant)</div>
+      <div class="allele-symbol">${t.domSymbol}</div>
+      <div class="allele-name">${t.domName}</div>
+      <div style="margin-top:6px">${t.domEmoji} ${t.domDesc}</div>
+    </div>
+    <div class="allele-box recessive">
+      <div class="allele-label">ยีนด้อย (Recessive)</div>
+      <div class="allele-symbol">${t.recSymbol}</div>
+      <div class="allele-name">${t.recName}</div>
+      <div style="margin-top:6px">${t.recEmoji} ${t.recDesc}</div>
+    </div>
+  `;
+
+  document.getElementById('plantVisual').innerHTML = `
+    ${t.plants.map(p => `
+      <div class="plant-item">
+        <span class="plant-img">${p.emoji}</span>
+        <div class="plant-label">${p.label}</div>
+      </div>
+    `).join('')}
+    <div class="plant-item" style="opacity:0.4">
+      <div style="font-size:12px;color:var(--text3);max-width:120px;text-align:center;line-height:1.5">ลักษณะเด่นจะปรากฏเมื่อมีอย่างน้อย 1 ยีนเด่น</div>
+    </div>
+  `;
+}
+
+function renderParentSelectors() {
+  const t = currentTrait;
+  const genotypes = GENOTYPES_FOR_TRAIT(t);
+  const D = t.domSymbol, R = t.recSymbol;
+
+  const makeParentBox = (pNum) => {
+    const selected = pNum === 1 ? parent1Geno : parent2Geno;
+    return `
+      <div class="parent-box">
+        <div class="pname">พ่อแม่ที่ ${pNum}</div>
+        <div class="genotype-display" style="color:${selected ? getGenoColor(selected) : 'var(--text3)'}">${selected ? selected.code : '? ?'}</div>
+        <div class="genotype-btns">
+          ${genotypes.map(g => `
+            <button class="geno-btn ${selected && selected.code === g.code ? 'selected' : ''}"
+              onclick="selectParent(${pNum}, '${g.code}')"
+              data-tip="${g.pheno}"
+            >${g.label}</button>
+          `).join('')}
+        </div>
+        ${selected ? `<div style="margin-top:8px;font-size:12px;color:var(--text3)">${selected.emoji} ${selected.pheno}</div>` : ''}
+      </div>
+    `;
+  };
+
+  document.getElementById('parentSelectors').innerHTML = `
+    ${makeParentBox(1)}
+    <div class="cross-sym">×</div>
+    ${makeParentBox(2)}
+  `;
+}
+
+function getGenoColor(geno) {
+  if (!geno) return 'var(--text3)';
+  if (geno.type === 'dominant') return 'var(--green)';
+  if (geno.type === 'heterozygous') return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function selectParent(pNum, code) {
+  const t = currentTrait;
+  const genotypes = GENOTYPES_FOR_TRAIT(t);
+  const geno = genotypes.find(g => g.code === code);
+  if (pNum === 1) parent1Geno = geno;
+  else parent2Geno = geno;
+  renderParentSelectors();
+  renderGameteDisplay();
+}
+
+function getGametes(code) {
+  const chars = code.split('');
+  if (chars[0] === chars[1]) return [chars[0]];
+  return [chars[0], chars[1]];
+}
+
+function renderGameteDisplay() {
+  const el = document.getElementById('gameteDisplay');
+  if (!parent1Geno && !parent2Geno) {
+    el.innerHTML = `<div style="color:var(--text3);font-size:13px">เลือกจีโนไทป์พ่อแม่ทั้งสองฝ่าย</div>`;
+    return;
+  }
+  let html = '';
+  if (parent1Geno) {
+    const gametes = getGametes(parent1Geno.code);
+    html += `<div class="gamete-row"><div class="gamete-label">พ่อแม่ที่ 1:</div>${gametes.map(g => `<div class="gamete-chip">${g}</div>`).join('')}</div>`;
+  }
+  if (parent2Geno) {
+    const gametes = getGametes(parent2Geno.code);
+    html += `<div class="gamete-row"><div class="gamete-label">พ่อแม่ที่ 2:</div>${gametes.map(g => `<div class="gamete-chip">${g}</div>`).join('')}</div>`;
+  }
+  if (parent1Geno && parent2Geno) {
+    html += `<div style="font-size:12px;color:var(--text3);margin-top:8px">แกมีตแต่ละเซลล์มี 1 อัลลีล (n=1) โดยสุ่มจากแม่หรือพ่อ</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function computeCross(p1, p2) {
+  const g1 = getGametes(p1.code);
+  const g2 = getGametes(p2.code);
+  const cells = [];
+  for (let r = 0; r < g1.length; r++) {
+    for (let c = 0; c < g2.length; c++) {
+      const a1 = g1[r], a2 = g2[c];
+      const raw = [a1, a2].sort((x,y) => {
+        if (x === x.toUpperCase() && y !== y.toUpperCase()) return -1;
+        if (y === y.toUpperCase() && x !== x.toUpperCase()) return 1;
+        return 0;
+      }).join('');
+      const D = currentTrait.domSymbol;
+      let type;
+      if (raw === D+D || raw[0] === D && raw[0] === raw[1]) type = 'dominant';
+      else if (raw[0].toUpperCase() === raw[0] && raw[1] !== raw[1].toUpperCase()) type = 'heterozygous';
+      else if (raw[0] === D && raw[1].toUpperCase() !== raw[1]) type = 'heterozygous';
+      else if (raw[0] !== raw[1] && (raw[0] === D || raw[1] === D)) type = 'heterozygous';
+      else type = 'recessive';
+
+      // Smarter type detection
+      const hasUpper = raw.split('').some(c => c === c.toUpperCase() && c.match(/[A-Z]/));
+      const hasLower = raw.split('').some(c => c === c.toLowerCase() && c.match(/[a-z]/));
+      if (hasUpper && hasLower) type = 'heterozygous';
+      else if (hasUpper && !hasLower) type = 'dominant';
+      else type = 'recessive';
+
+      cells.push({ row: r, col: c, genotype: raw, type });
+    }
+  }
+  return { cells, g1, g2, rows: g1.length, cols: g2.length };
+}
+
+function startCross() {
+  if (!parent1Geno || !parent2Geno) {
+    alert('กรุณาเลือกจีโนไทป์ของพ่อแม่ทั้งสองฝ่ายก่อน');
+    return;
+  }
+  crossResult = computeCross(parent1Geno, parent2Geno);
+  currentStep = 0;
+  totalSteps = crossResult.cells.length + 2; // +2 for intro steps
+
+  document.getElementById('punnettContainer').style.display = 'block';
+  document.getElementById('resultsSection').style.display = 'none';
+  renderPunnettTable();
+  renderStepIndicator();
+  updateStep();
+
+  document.getElementById('punnettContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderPunnettTable() {
+  const { g1, g2 } = crossResult;
+  let html = '<table class="punnett-table"><tbody>';
+
+  // Top row: g2 headers
+  html += '<tr><td class="header-cell"></td>';
+  for (const g of g2) {
+    html += `<td class="header-cell">${g}</td>`;
+  }
+  html += '</tr>';
+
+  // Data rows
+  for (let r = 0; r < g1.length; r++) {
+    html += `<tr><td class="header-cell">${g1[r]}</td>`;
+    for (let c = 0; c < g2.length; c++) {
+      const cell = crossResult.cells.find(x => x.row === r && x.col === c);
+      html += `<td class="content-cell ${cell.type}" id="cell_${r}_${c}" onclick="highlightCell(${r},${c})">${cell.genotype}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  document.getElementById('punnettTableDiv').innerHTML = html;
+}
+
+function renderStepIndicator() {
+  const el = document.getElementById('stepIndicator');
+  el.innerHTML = Array.from({length: totalSteps}, (_, i) =>
+    `<div class="step-dot ${i < currentStep ? 'done' : i === currentStep ? 'active' : ''}" onclick="goToStep(${i})"></div>`
+  ).join('');
+}
+
+const stepMessages = [
+  () => {
+    const t = currentTrait;
+    const D = t.domSymbol, R = t.recSymbol;
+    return `<strong>ขั้นที่ 1: พ่อแม่พันธุ์</strong><br>
+    พ่อแม่ที่ 1 จีโนไทป์ <strong style="color:${getGenoColor(parent1Geno)}">${parent1Geno.code}</strong> (${parent1Geno.pheno})<br>
+    พ่อแม่ที่ 2 จีโนไทป์ <strong style="color:${getGenoColor(parent2Geno)}">${parent2Geno.code}</strong> (${parent2Geno.pheno})`;
+  },
+  () => {
+    const { g1, g2 } = crossResult;
+    return `<strong>ขั้นที่ 2: แยกแกมีต (Meiosis)</strong><br>
+    พ่อแม่ที่ 1 ผลิตแกมีต: <strong>${g1.join(', ')}</strong><br>
+    พ่อแม่ที่ 2 ผลิตแกมีต: <strong>${g2.join(', ')}</strong>`;
+  },
+];
+
+function updateStep() {
+  const { cells } = crossResult;
+  const indicator = document.getElementById('stepIndicator');
+  indicator.innerHTML = Array.from({length: totalSteps}, (_, i) =>
+    `<div class="step-dot ${i < currentStep ? 'done' : i === currentStep ? 'active' : ''}" onclick="goToStep(${i})"></div>`
+  ).join('');
+
+  const infoEl = document.getElementById('stepInfo');
+  if (currentStep === 0) {
+    infoEl.innerHTML = stepMessages[0]();
+  } else if (currentStep === 1) {
+    infoEl.innerHTML = stepMessages[1]();
+    // Show gamete row
+    const { g1, g2 } = crossResult;
+    document.getElementById('gameteRow').style.display = 'flex';
+    document.getElementById('gameteRow').innerHTML =
+      `<span class="gamete-label">แกมีต:</span>` +
+      g1.map(g => `<span class="gamete-chip">${g}</span>`).join('') +
+      `<span style="margin:0 6px;color:var(--text3)">×</span>` +
+      g2.map(g => `<span class="gamete-chip">${g}</span>`).join('');
+  } else {
+    const cellIdx = currentStep - 2;
+    if (cellIdx >= 0 && cellIdx < cells.length) {
+      const cell = cells[cellIdx];
+      const t = currentTrait;
+      const genotypes = GENOTYPES_FOR_TRAIT(t);
+      const geno = genotypes.find(g => g.code === cell.genotype);
+      const pheno = geno ? geno.pheno : cell.type === 'recessive' ? t.phenoDescRec : t.phenoDescDom;
+      const emoji = geno ? geno.emoji : (cell.type === 'recessive' ? t.recEmoji : t.domEmoji);
+
+      infoEl.innerHTML = `<strong>ขั้นที่ ${currentStep+1}: เซลล์ที่ ${cellIdx+1}</strong><br>
+      แกมีต "${crossResult.g1[cell.row]}" × "${crossResult.g2[cell.col]}"<br>
+      จีโนไทป์ลูก: <strong style="color:${cell.type==='dominant'?'var(--green)':cell.type==='heterozygous'?'var(--yellow)':'var(--red)'}">${cell.genotype}</strong>
+      ${emoji} ฟีโนไทป์: ${pheno}`;
+
+      // Reveal this cell
+      const cellEl = document.getElementById(`cell_${cell.row}_${cell.col}`);
+      if (cellEl) {
+        setTimeout(() => cellEl.classList.add('revealed'), 50);
+      }
+    }
+
+    if (currentStep >= totalSteps - 1) {
+      showResults();
+    }
+  }
+}
+
+function nextStep() {
+  if (currentStep < totalSteps - 1) {
+    currentStep++;
+    updateStep();
+  } else {
+    showResults();
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+    // Hide cells beyond current step
+    crossResult.cells.forEach((cell, i) => {
+      const cellEl = document.getElementById(`cell_${cell.row}_${cell.col}`);
+      if (cellEl && i >= currentStep - 1) cellEl.classList.remove('revealed');
+    });
+    updateStep();
+  }
+}
+
+function goToStep(s) {
+  currentStep = s;
+  crossResult.cells.forEach((cell, i) => {
+    const cellEl = document.getElementById(`cell_${cell.row}_${cell.col}`);
+    if (cellEl) {
+      if (i < currentStep - 1) cellEl.classList.add('revealed');
+      else cellEl.classList.remove('revealed');
+    }
+  });
+  updateStep();
+}
+
+function revealAll() {
+  currentStep = totalSteps - 1;
+  crossResult.cells.forEach(cell => {
+    const cellEl = document.getElementById(`cell_${cell.row}_${cell.col}`);
+    if (cellEl) cellEl.classList.add('revealed');
+  });
+  updateStep();
+  showResults();
+}
+
+function highlightCell(r, c) {
+  const cell = crossResult.cells.find(x => x.row === r && x.col === c);
+  if (cell) {
+    const t = currentTrait;
+    const genotypes = GENOTYPES_FOR_TRAIT(t);
+    const geno = genotypes.find(g => g.code === cell.genotype);
+    const pheno = geno ? geno.pheno : cell.type === 'recessive' ? t.phenoDescRec : t.phenoDescDom;
+    const emoji = geno ? geno.emoji : (cell.type === 'recessive' ? t.recEmoji : t.domEmoji);
+    document.getElementById('stepInfo').innerHTML =
+      `${emoji} จีโนไทป์: <strong>${cell.genotype}</strong> — ฟีโนไทป์: <strong>${pheno}</strong>`;
+  }
+}
+
+function showResults() {
+  const { cells } = crossResult;
+  const t = currentTrait;
+  const total = cells.length;
+
+  // Count genotypes
+  const genoCount = {};
+  cells.forEach(c => {
+    genoCount[c.genotype] = (genoCount[c.genotype] || 0) + 1;
+  });
+
+  // Count phenotypes
+  const phenoCount = { dom: 0, rec: 0 };
+  cells.forEach(c => {
+    if (c.type !== 'recessive') phenoCount.dom++;
+    else phenoCount.rec++;
+  });
+
+  const resultsSection = document.getElementById('resultsSection');
+  resultsSection.style.display = 'block';
+
+  // Ratio bars
+  const colors = { dominant: '#3da874', heterozygous: '#e8b84b', recessive: '#e05555' };
+  document.getElementById('ratioBars').innerHTML = Object.entries(genoCount)
+    .map(([geno, cnt]) => {
+      const cell = cells.find(c => c.genotype === geno);
+      const type = cell ? cell.type : 'dominant';
+      return `<div class="ratio-seg" style="flex:${cnt};background:${colors[type]}">${cnt > 1 ? geno : ''}</div>`;
+    }).join('');
+
+  // Result cards
+  const genotypes = GENOTYPES_FOR_TRAIT(t);
+  document.getElementById('resultsGrid').innerHTML = Object.entries(genoCount)
+    .map(([geno, cnt], i) => {
+      const cell = cells.find(c => c.genotype === geno);
+      const type = cell ? cell.type : 'dominant';
+      const g = genotypes.find(g => g.code === geno);
+      const pheno = g ? g.pheno : (type === 'recessive' ? t.phenoDescRec : t.phenoDescDom);
+      const emoji = g ? g.emoji : (type === 'recessive' ? t.recEmoji : t.domEmoji);
+      const pct = Math.round(cnt / total * 100);
+      const ratio = `${cnt}/${total}`;
+      return `<div class="result-card ${type}" style="transition-delay:${i*0.1}s">
+        <div class="result-genotype" style="color:${colors[type]}">${geno}</div>
+        <div class="result-ratio">${ratio}</div>
+        <div class="result-percent">${pct}%</div>
+        <div class="result-phenotype">${emoji} ${pheno}</div>
+      </div>`;
+    }).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.result-card').forEach(el => el.classList.add('show'));
+  }, 100);
+
+  // Phenotype grid
+  const phenoItems = [];
+  if (phenoCount.dom > 0) {
+    phenoItems.push({ emoji: t.domEmoji, name: t.phenoDescDom, count: phenoCount.dom, total, type: 'dominant' });
+  }
+  if (phenoCount.rec > 0) {
+    phenoItems.push({ emoji: t.recEmoji, name: t.phenoDescRec, count: phenoCount.rec, total, type: 'recessive' });
+  }
+
+  document.getElementById('phenotypeGrid').innerHTML = phenoItems.map((p, i) => `
+    <div class="phenotype-item ${p.type}" style="transition-delay:${i*0.15}s">
+      <div class="pheno-emoji">${p.emoji}</div>
+      <div class="pheno-text">
+        <div class="pheno-name">${p.name}</div>
+        <div class="pheno-count">${p.count}/${p.total} (${Math.round(p.count/p.total*100)}%)</div>
+      </div>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.phenotype-item').forEach(el => el.classList.add('show'));
+  }, 200);
+
+  // Summary
+  const phenoRatio = phenoCount.rec === 0
+    ? `${phenoCount.dom}:0 (ลูกทุกตัวแสดงลักษณะเด่น)`
+    : phenoCount.dom === 0
+    ? `0:${phenoCount.rec} (ลูกทุกตัวแสดงลักษณะด้อย)`
+    : `${phenoCount.dom}:${phenoCount.rec} (เด่น:ด้อย)`;
+
+  const genoKeys = Object.keys(genoCount);
+  const genoRatioStr = genoKeys.map(k => `${genoCount[k]}${k}`).join(' : ');
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="info-pill">
+      <div class="info-pill-key">การผสม (Cross)</div>
+      <div class="info-pill-val" style="font-family:'Kanit',sans-serif;font-size:18px">${parent1Geno.code} × ${parent2Geno.code}</div>
+    </div>
+    <div class="info-pill">
+      <div class="info-pill-key">อัตราส่วนจีโนไทป์</div>
+      <div class="info-pill-val">${genoRatioStr}</div>
+    </div>
+    <div class="info-pill">
+      <div class="info-pill-key">อัตราส่วนฟีโนไทป์</div>
+      <div class="info-pill-val">${phenoRatio}</div>
+    </div>
+    <div class="info-pill">
+      <div class="info-pill-key">กฎของเมนเดลที่ใช้</div>
+      <div class="info-pill-val">${total === 4 ? 'กฎการแยก (Law of Segregation)' : 'กฎการแยก (Law of Segregation)'}</div>
+    </div>
+  `;
+
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+init();
+</script>
+</body>
+</html>
